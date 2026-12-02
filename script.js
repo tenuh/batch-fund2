@@ -1,14 +1,30 @@
-// Replace these placeholders with your Supabase project URL and anon key.
+// Copy the Legacy anon key from Supabase Dashboard > Settings > API > Legacy API keys > anon - public.
 const SUPABASE_URL = "https://wurdohjrxkdymumvsnqx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d8acMbZ7qOSLqoLCkIq_5A_6uPAKT0m";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const isValidProjectUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL);
+const isLegacyAnonKey = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(SUPABASE_KEY);
+const hasSupabaseLibrary = Boolean(window.supabase && typeof window.supabase.createClient === "function");
+const configured = isValidProjectUrl && isLegacyAnonKey && hasSupabaseLibrary;
+let supabaseClient = null;
+
+if (!isValidProjectUrl || !isLegacyAnonKey) {
+  console.error("Supabase is not configured. Set SUPABASE_URL to your project URL and replace SUPABASE_KEY with the Legacy anon public key.");
+}
+if (!hasSupabaseLibrary) {
+  console.error("Supabase client library did not load. Check the @supabase/supabase-js@2 CDN script in index.html.");
+}
+if (configured) {
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } catch (error) {
+    console.error("Could not initialize the Supabase client:", error);
+  }
+}
 
 const SESSION_KEY = "batchFundSession";
 const ADMIN_ACCOUNTS_KEY = "batchFundAdmins";
 const DEFAULT_ADMIN = { username: "chethana", password: "chethana1234" };
 const DEFAULT_STUDENT = { username: "student", password: "student123" };
-const configured = !SUPABASE_URL.includes("wurdohjrxkdymumvsnqx") && !SUPABASE_KEY.includes("sb_publishable_d8acMbZ7qOSLqoLCkIq_5A_6uPAKT0m");
-
 const loginScreen = document.getElementById("loginScreen");
 const app = document.getElementById("app");
 const loginForm = document.getElementById("loginForm");
@@ -142,11 +158,14 @@ function showLogin() {
 }
 
 async function loadTable(tableName) {
-  if (!configured) {
+  if (!configured || !supabaseClient) {
     throw new Error("Configure your Supabase URL and anon key in script.js first.");
   }
   const { data, error } = await supabaseClient.from(tableName).select("*");
-  if (error) throw error;
+  if (error) {
+    console.error(`Supabase error loading table "${tableName}":`, error);
+    throw error;
+  }
   return data || [];
 }
 
@@ -173,11 +192,14 @@ async function loadUpdates() {
 }
 
 async function loadFundGoal() {
-  if (!configured) {
+  if (!configured || !supabaseClient) {
     throw new Error("Configure your Supabase URL and anon key in script.js first.");
   }
   const { data, error } = await supabaseClient.from("settings").select("*").eq("id", "fund_goal").maybeSingle();
-  if (error) throw error;
+  if (error) {
+    console.error('Supabase error loading table "settings":', error);
+    throw error;
+  }
   state.fundGoal = Math.max(0, Number(data && data.value || 0));
   document.querySelector('#goalForm [name="goal"]').value = state.fundGoal ? String(state.fundGoal) : "";
   renderDashboard();
