@@ -1,6 +1,6 @@
 // Replace these placeholders with your Supabase project URL and anon key.
 const SUPABASE_URL = "https://wurdohjrxkdymumvsnqx.supabase.co";
-const SUPABASE_KEY = "Ysb_secret_UDs-Fso62Jnwke9C5udzeg_mp2R0sxJ";
+const SUPABASE_KEY = "sb_publishable_d8acMbZ7qOSLqoLCkIq_5A_6uPAKT0m";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const SESSION_KEY = "batchFundSession";
