@@ -1,6 +1,6 @@
 // Copy the Legacy anon key from Supabase Dashboard > Settings > API > Legacy API keys > anon - public.
 const SUPABASE_URL = "https://wurdohjrxkdymumvsnqx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_d8acMbZ7qOSLqoLCkIq_5A_6uPAKT0m";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1cmRvaGpyeGtkeW11bXZzbnF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2NzM5MjUsImV4cCI6MjExMDI0OTkyNX0.-zqJVi8VRdVJwiAIVZlGthAzm9OobL_aZUFNRnaR7Zk";
 const isValidProjectUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL);
 const isLegacyAnonKey = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(SUPABASE_KEY);
 const hasSupabaseLibrary = Boolean(window.supabase && typeof window.supabase.createClient === "function");
