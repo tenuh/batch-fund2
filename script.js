@@ -7,7 +7,7 @@ const SESSION_KEY = "batchFundSession";
 const ADMIN_ACCOUNTS_KEY = "batchFundAdmins";
 const DEFAULT_ADMIN = { username: "chethana", password: "chethana1234" };
 const DEFAULT_STUDENT = { username: "student", password: "student123" };
-const configured = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+const configured = !SUPABASE_URL.includes("wurdohjrxkdymumvsnqx") && !SUPABASE_KEY.includes("sb_publishable_d8acMbZ7qOSLqoLCkIq_5A_6uPAKT0m");
 
 const loginScreen = document.getElementById("loginScreen");
 const app = document.getElementById("app");
