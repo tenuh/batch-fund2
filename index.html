@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101610">
+  <title>Batch Fund Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <main class="login-card">
+      <a class="brand brand-login" href="#" aria-label="Batch Fund home">
+        <span class="brand-mark">BF</span>
+        <span><strong>BATCH FUND</strong><small>Transparent For Everyone</small></span>
+      </a>
+      <p class="eyebrow">WELCOME</p>
+      <h1>Fund tracking, made clear.</h1>
+      <p class="muted">Sign in to access your batch fund dashboard.</p>
+      <form id="loginForm" class="form-stack">
+        <label>Username<input id="loginUsername" name="username" autocomplete="username" required></label>
+        <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button button-primary button-full" type="submit">Log in</button>
+      </form>
+      <div class="login-divider"><span>or</span></div>
+      <button id="guestButton" class="button button-secondary button-full" type="button">Continue as Guest Student</button>
+      <p id="loginMessage" class="message" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <div id="app" class="app-shell" hidden>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Batch Fund Tracker dashboard" data-go="dashboard">
+        <span class="brand-mark">BF</span>
+        <span><strong>BATCH FUND</strong><small>Transparent For Everyone</small></span>
+      </a>
+      <div class="account-area">
+        <span class="account-label">Logged in as:</span>
+        <span id="roleBadge" class="role-badge"></span>
+        <button id="logoutButton" class="button button-quiet button-small" type="button">Log out</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="setupNotice" class="notice notice-warn" hidden>
+        Add your Supabase project URL and anon key in <code>script.js</code>, then create the income, expenses, ideas, updates and settings tables.
+      </div>
+      <div id="appMessage" class="message app-message" role="status" aria-live="polite"></div>
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="tab active" type="button" data-page="dashboard">Dashboard</button>
+        <button class="tab" type="button" data-page="income">Income</button>
+        <button class="tab" type="button" data-page="expenses">Expenses</button>
+        <button class="tab" type="button" data-page="ideas">Ideas</button>
+        <button class="tab" type="button" data-page="updates">Updates</button>
+        <button id="settingsTab" class="tab" type="button" data-page="settings" hidden>Settings</button>
+      </nav>
+
+      <section id="page-dashboard" class="page">
+        <div class="page-heading">
+          <div><p class="eyebrow">OVERVIEW</p><h1>Batch fund dashboard</h1><p class="muted">A clear view of every contribution and expense.</p></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Total collected</span><strong id="totalCollected">Rs. 0.00</strong><small>All recorded income</small></article>
+          <article class="stat-card"><span>Total spent</span><strong id="totalSpent">Rs. 0.00</strong><small>All recorded expenses</small></article>
+          <article class="stat-card stat-highlight"><span>Available balance</span><strong id="balance">Rs. 0.00</strong><small>Collected minus spent</small></article>
+        </div>
+        <section class="panel goal-panel">
+          <div class="section-heading"><div><p class="eyebrow">FUND GOAL</p><h2 id="goalTitle">Rs. 0.00 goal</h2></div><strong id="goalPercent" class="goal-percent">0%</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Fund goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="goalProgress"></span></div>
+          <p id="goalCaption" class="muted">Set a goal in Admin Settings.</p>
+        </section>
+        <section class="panel">
+          <div class="section-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div></div>
+          <div id="recentTransactions" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section id="page-income" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow">CONTRIBUTIONS</p><h1>Income</h1><p class="muted">Track contributions received by the batch.</p></div></div>
+        <form id="incomeForm" class="panel entry-form admin-only" hidden>
+          <h2>Add income</h2>
+          <div class="form-grid">
+            <label>Amount (Rs.)<input name="amount" type="number" min="0.01" step="0.01" required></label>
+            <label>Date<input name="date" type="date" required></label>
+            <label>Source<input name="source" maxlength="160" required></label>
+            <label class="span-two">Note<input name="note" maxlength="500"></label>
+          </div>
+          <button class="button button-primary" type="submit">Add income</button>
+        </form>
+        <section class="panel"><div class="section-heading"><h2>All income</h2></div><div id="incomeList" class="table-wrap"></div></section>
+      </section>
+
+      <section id="page-expenses" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow">SPENDING</p><h1>Expenses</h1><p class="muted">Review how batch funds have been used.</p></div></div>
+        <form id="expenseForm" class="panel entry-form admin-only" hidden>
+          <h2>Add expense</h2>
+          <div class="form-grid">
+            <label>Amount (Rs.)<input name="amount" type="number" min="0.01" step="0.01" required></label>
+            <label>Date<input name="date" type="date" required></label>
+            <label>Title<input name="title" maxlength="160" required></label>
+            <label>Reason<input name="reason" maxlength="500" required></label>
+            <label class="span-two">Bill photo URL<input name="bill_url" type="url" placeholder="https://…"></label>
+          </div>
+          <button class="button button-primary" type="submit">Add expense</button>
+        </form>
+        <section class="panel"><div class="section-heading"><h2>All expenses</h2></div><div id="expenseList" class="table-wrap"></div></section>
+      </section>
+
+      <section id="page-ideas" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow">YOUR VOICE</p><h1>Batch ideas</h1><p class="muted">Share suggestions and vote for ideas you support.</p></div></div>
+        <form id="ideaForm" class="panel entry-form">
+          <h2>Suggest an idea</h2>
+          <div class="form-grid">
+            <label class="span-two">Title<input name="title" maxlength="160" required></label>
+            <label class="span-two">Description<textarea name="description" rows="3" maxlength="1000" required></textarea></label>
+          </div>
+          <button class="button button-primary" type="submit">Add idea</button>
+        </form>
+        <div id="ideaList" class="idea-grid"></div>
+      </section>
+
+      <section id="page-updates" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow">BATCH BULLETIN</p><h1>Updates</h1><p class="muted">Announcements and fund activity from the admins.</p></div></div>
+        <form id="updateForm" class="panel entry-form admin-only" hidden>
+          <h2>Post an update</h2>
+          <div class="form-grid">
+            <label>Title<input name="title" maxlength="160" required></label>
+            <label>Date<input name="date" type="date" required></label>
+            <label class="span-two">Message<textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+          </div>
+          <button class="button button-primary" type="submit">Post update</button>
+        </form>
+        <div id="updateList" class="timeline"></div>
+      </section>
+
+      <section id="page-settings" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1>Settings</h1><p class="muted">Manage admin access and fund configuration.</p></div></div>
+        <div class="settings-grid">
+          <form id="passwordForm" class="panel form-stack">
+            <h2>Change your password</h2>
+            <label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+            <label>New password<input name="newPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+            <button class="button button-primary" type="submit">Update password</button>
+          </form>
+          <form id="newAdminForm" class="panel form-stack">
+            <h2>Add an admin</h2>
+            <label>Username<input name="username" minlength="3" maxlength="40" autocomplete="off" required></label>
+            <label>Password<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+            <button class="button button-secondary" type="submit">Add admin</button>
+          </form>
+          <form id="goalForm" class="panel form-stack">
+            <h2>Change fund goal</h2>
+            <label>Goal amount (Rs.)<input name="goal" type="number" min="1" step="0.01" required></label>
+            <button class="button button-secondary" type="submit">Save goal</button>
+          </form>
+          <section class="panel danger-panel">
+            <h2>Reset all data</h2>
+            <p class="muted">Permanently deletes all income, expenses, ideas and updates from Supabase.</p>
+            <button id="resetButton" class="button button-danger" type="button">Reset all data</button>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer>Every Rupee Is Accounted For</footer>
+  </div>
+</body>
+</html>
